@@ -386,7 +386,7 @@ void Skeleton::generateSkeletonGraph() {
 
 void Skeleton::pruneSkeletonGraphByVanishingAngle() {
     const Angle threshold = m_sb->setting<Angle>(PS::Skeleton::kSkeletonVanishingAngleThreshold);
-    if (threshold <= 0 || boost::num_edges(m_skeleton_graph) == 0)
+    if (!std::isfinite(threshold()) || threshold <= 0 || boost::num_edges(m_skeleton_graph) == 0)
         return;
 
     const QVector<Polyline> boundary_edges = m_geometry.getEdges();
@@ -418,8 +418,13 @@ void Skeleton::pruneSkeletonGraphByVanishingAngle() {
             if (boundary_edge.size() < 2)
                 continue;
 
+            if (boundary_edge.first().distance(boundary_edge.last())() <= std::numeric_limits<double>::epsilon())
+                continue;
+
             const auto [point, distance] =
                 MathUtils::nearestPointOnSegment(boundary_edge.first(), boundary_edge.last(), midpoint);
+            if (!std::isfinite(distance))
+                continue;
 
             if (!nearest.valid || distance < nearest.distance) {
                 if (nearest.valid && pointsAreDistinct(point, nearest.point)) {
@@ -508,7 +513,11 @@ void Skeleton::pruneSkeletonGraphByVanishingAngle() {
         double denominator = 0.0;
         for (const SkeletonEdge& edge : candidate.edges) {
             const double length = m_skeleton_graph[edge].length()();
-            numerator += length * edge_object_angle_sin[edge];
+            const double angle_sin = edge_object_angle_sin[edge];
+            if (!std::isfinite(length) || !std::isfinite(angle_sin))
+                return std::nullopt;
+
+            numerator += length * angle_sin;
             denominator += length;
         }
 
@@ -516,6 +525,9 @@ void Skeleton::pruneSkeletonGraphByVanishingAngle() {
             return std::nullopt;
 
         candidate.angle = std::asin(std::clamp(numerator / denominator, 0.0, 1.0));
+        if (!std::isfinite(candidate.angle))
+            return std::nullopt;
+
         return candidate;
     };
 
@@ -532,7 +544,8 @@ void Skeleton::pruneSkeletonGraphByVanishingAngle() {
 
             for (const auto& candidate :
                  {collectOuterTree(current_edge, source, target), collectOuterTree(current_edge, target, source)}) {
-                if (candidate && (!best_candidate || candidate->angle < best_candidate->angle)) {
+                if (candidate && std::isfinite(candidate->angle) &&
+                    (!best_candidate || candidate->angle < best_candidate->angle)) {
                     best_candidate = candidate;
                 }
             }
