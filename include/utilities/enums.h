@@ -635,7 +635,8 @@ enum class MachineType : uint8_t {
     kWire_Arc = 2,
     kLaser_Wire = 3,
     kConcrete = 4,
-    kThermoset = 5
+    kThermoset = 5,
+    kFrictionStir = 6
 };
 
 enum class PrintMaterial : uint8_t {
