@@ -257,7 +257,8 @@ enum class GcodeSyntax : uint8_t {
     kMeltio = 28,
     kAdamantine = 29,
     kORNLMetric = 30,
-    kArcSpecialties = 31
+    kArcSpecialties = 31,
+    kUTKKuka = 32
 };
 
 inline QString toString(GcodeSyntax syntax) {

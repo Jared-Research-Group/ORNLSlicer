@@ -305,6 +305,19 @@ static GcodeMeta ArcSpecialtiesMeta = {GcodeSyntax::kArcSpecialties,
                                        mm / s / s,
                                        rev / minute,
                                        ".nc"};
+
+static GcodeMeta UTKKukaMeta = {GcodeSyntax::kUTKKuka,
+                                  QString(";"), // starting_delim
+                                  QString(),    // ending_delim
+                                  mm,           // distance
+                                  s,            // time
+                                  degree,       // angle
+                                  kg,            // mass
+                                  mm / s,  // velocity
+                                  mm / s / s,   // acceleration
+                                  rev / minute, // angular velocity
+                                  ".src"};
+
 static QHash<int, GcodeMeta> createMapping() {
     QHash<int, GcodeMeta> result;
     result.insert((int)GcodeSyntax::kAML3D, AML3DMeta);
@@ -338,6 +351,7 @@ static QHash<int, GcodeMeta> createMapping() {
     result.insert((int)GcodeSyntax::kAdamantine, AdamantineMeta);
     result.insert((int)GcodeSyntax::kORNLMetric, ORNLMetricMeta);
     result.insert((int)GcodeSyntax::kArcSpecialties, ArcSpecialtiesMeta);
+    result.insert((int)GcodeSyntax::kUTKKuka, UTKKukaMeta);
     return result;
 }
 
